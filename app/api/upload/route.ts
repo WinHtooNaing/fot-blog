@@ -1,9 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-
-import { randomUUID } from "node:crypto";
-
 import { auth } from "@/auth";
+import { getUploadThingToken } from "@/lib/uploadthing-server";
+import { UTApi } from "uploadthing/server";
 
 export const runtime = "nodejs";
 
@@ -32,15 +29,30 @@ export async function POST(request: Request) {
     return Response.json({ error: "Image must be smaller than 5MB" }, { status: 400 });
   }
 
-  const ext = file.name.split(".").pop() || "png";
-  const fileName = `${randomUUID()}.${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  const filePath = path.join(uploadDir, fileName);
+  try {
+    const utapi = new UTApi({
+      token: getUploadThingToken(),
+    });
+    const result = await utapi.uploadFiles(file, {
+      acl: "public-read",
+      contentDisposition: "inline",
+    });
 
-  await mkdir(uploadDir, { recursive: true });
+    if (result.error || !result.data?.ufsUrl) {
+      console.error("UploadThing upload failed", result.error);
 
-  const bytes = await file.arrayBuffer();
-  await writeFile(filePath, Buffer.from(bytes));
+      return Response.json({ error: result.error?.message ?? "Image upload failed" }, { status: 500 });
+    }
 
-  return Response.json({ url: `/uploads/${fileName}` });
+    return Response.json({ url: result.data.ufsUrl });
+  } catch (error) {
+    console.error("Upload API failed", error);
+
+    return Response.json(
+      {
+        error: error instanceof Error ? error.message : "Image upload failed",
+      },
+      { status: 500 },
+    );
+  }
 }

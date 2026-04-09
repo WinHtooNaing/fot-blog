@@ -52,17 +52,19 @@ export function PostForm({ mode, initialPost }: PostFormProps) {
         method: "POST",
         body: formData,
       });
-
       const payload = (await response.json()) as { url?: string; error?: string };
+      const uploadedUrl = payload.url;
 
-      if (!response.ok || !payload.url) {
+      if (!uploadedUrl) {
         setError(payload.error ?? "Image upload failed");
         return;
       }
 
-      setCoverImage(payload.url);
-    } catch {
-      setError("Image upload failed");
+      setCoverImage(uploadedUrl);
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : "Image upload failed";
+      setError(message);
+      console.error("Image upload failed", uploadError);
     } finally {
       setIsUploading(false);
       event.target.value = "";
