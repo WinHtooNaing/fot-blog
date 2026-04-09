@@ -21,8 +21,8 @@ export default async function HomePage() {
       <div className="space-y-2">
         <h1 className="font-display text-4xl font-bold">Community Blog Feed</h1>
         <p className="max-w-2xl text-slate-600">
-          Next.js + Drizzle + Neon + Auth.js starter with image posts, likes,
-          comments, and share support.
+          Football is more than just a game; it&apos;s a global phenomenon that
+          unites people from all walks of life.
         </p>
       </div>
 

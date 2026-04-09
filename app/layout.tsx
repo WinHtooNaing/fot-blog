@@ -7,11 +7,14 @@ import { uploadRouter } from "@/app/api/uploadthing/core";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Next Drizzle Blog",
-  description: "Blog platform built with Next.js, Drizzle ORM, Neon, Auth.js, Zustand, and shadcn-style UI",
+  title: "FotMob Blog",
+  description:
+    "Blog platform built with Next.js, Drizzle ORM, Neon, Auth.js, Zustand, and shadcn-style UI",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="h-full">
       <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] antialiased">
